@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "fablecut": {
+      "command": "npx.cmd",
+      "args": ["-y", "fablecut", "mcp"],
+      "env": {
+        "FABLECUT_DATA_DIR": "C:/Users/jhtl/Desktop/clipping/clipforge/fablecut-data"
+      },
+      "timeout": 600,
+      "exposure": "deferred",
+      "toolExposure": {
+        "fablecut_status": "direct"
+      },
+      "description": "Local FableCut NLE: reframe, captions, timeline patches, frame checks, versions, export"
+    }
+  }
+}

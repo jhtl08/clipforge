@@ -1,0 +1,16 @@
+name: example-podcast
+platforms: [tiktok, reels, shorts]
+rate_cpm: 1.00
+threshold: 1000
+cap: 200
+min_duration: 30
+max_duration: 120
+target_duration: 60
+aspect: "9:16"
+language: en
+required_tags: ["#example"]
+required_handle: "@example"
+disclosure: "Paid partnership with Example"
+banned_words: ["guaranteed returns", "get rich"]
+music_allowed: false
+notes: "Clip only from the supplied episode."

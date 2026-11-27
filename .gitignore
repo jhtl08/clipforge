@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# Local data and outputs
+data/*
+!data/.gitkeep
+!data/feedback/
+data/feedback/*
+!data/feedback/.gitkeep
+jobs/*
+!jobs/.gitkeep
+output/*
+!output/.gitkeep
+
+# Secrets
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# FableCut (proposal)
+fablecut-data/
+fablecut-spike/
+
+PLAN.md

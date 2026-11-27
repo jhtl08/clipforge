@@ -1,0 +1,84 @@
+[transcribe]
+model = "small.en"
+language = "en"
+compute_type = "int8"
+cpu_threads = 6
+beam_size = 5
+vad = true
+
+[analyze]
+min_duration = 30.0
+max_duration = 120.0
+target_duration = 60.0
+top_n = 20
+
+[analyze.weights]
+hook = 0.25
+emotion = 0.20
+stakes = 0.15
+clarity = 0.15
+energy = 0.10
+moment = 0.15
+
+[jev]
+# OpenCode Go System One endpoint. Put OPENCODE_API_KEY in .env.
+base_url = "https://opencode.ai/inference/go/systemone/v1"
+model = "jev-1.14"
+api_key = ""
+timeout = 180.0
+max_candidates = 80
+candidate_stride = 30.0
+
+[selection]
+default_mode = "user"
+preview_top_n = 20
+recommend_min = 3
+recommend_max = 10
+require_rationale = false
+prompt_for_rationale = true
+
+[caption]
+style = "highlight"
+position = "bottom"
+font = "Anton"
+font_size = 72
+uppercase = true
+max_words = 4
+max_chars = 20
+margin_v = 360
+highlight = "#FFD400"
+outline = "#000000"
+outline_width = 6
+linger = 0.4
+
+[render]
+width = 1080
+height = 1920
+fps = 30
+crf = 20
+preset = "medium"
+preview_height = 640
+preview_crf = 28
+audio_bitrate = "192k"
+loudness_i = -14.0
+loudness_tp = -1.5
+loudness_lra = 11.0
+hook_duration = 2.8
+hook_fade = 0.2
+
+[qc]
+min_lufs = -16.0
+max_lufs = -12.0
+max_file_mb = 200
+min_disk_gb = 10.0
+
+[fablecut]
+data_dir = "fablecut-data"
+export_preset = "tiktok"
+project_mode = "job"
+project_name = ""
+padding_seconds = 20.0
+caption_font_size = 50
+caption_width_ratio = 0.80
+hook_width_ratio = 0.90
+hook_box_height = 230

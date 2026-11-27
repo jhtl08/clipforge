@@ -1,0 +1,36 @@
+services:
+  clipforge:
+    build:
+      context: .
+    image: clipforge:dev
+    init: true
+    working_dir: /app
+    volumes:
+      - ./data:/data
+      - ./jobs:/app/jobs
+      - ./output:/app/output
+      - ./config:/app/config:ro
+      - ./assets:/app/assets:ro
+      - ./fablecut-data:/app/fablecut-data
+      - ./.pi:/app/.pi:ro
+      - clip-models:/models
+    environment:
+      - HF_HOME=/models
+      - OMP_NUM_THREADS=6
+      - CLIPFORGE_ROOT=/app
+      - CLIPFORGE_DATA_DIR=/data
+      - CLIPFORGE_JOBS_DIR=/app/jobs
+      - CLIPFORGE_OUTPUT_DIR=/app/output
+      - CLIPFORGE_ASSETS_DIR=/app/assets
+      - CLIPFORGE_CONFIG_DIR=/app/config
+      - JEV_BASE_URL=${JEV_BASE_URL:-https://opencode.ai/inference/go/systemone/v1}
+      - JEV_MODEL=${JEV_MODEL:-jev-1.14}
+      - JEV_API_KEY=${JEV_API_KEY:-}
+      - OPENCODE_API_KEY=${OPENCODE_API_KEY:-}
+    cpus: 6.0
+    mem_limit: 12g
+    stdin_open: true
+    tty: true
+
+volumes:
+  clip-models:

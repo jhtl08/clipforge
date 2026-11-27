@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClipForge review — {{JOB_ID}}</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; padding: 24px; background: #0d0f12; color: #e9edf2; font: 14px/1.5 system-ui, sans-serif; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    p { color: #9aa4b2; margin: 0 0 16px; }
+    .sheet { max-width: 100%; border: 1px solid #26303b; border-radius: 8px; margin: 12px 0 24px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; vertical-align: top; padding: 10px; border-bottom: 1px solid #222b35; }
+    th { color: #9aa4b2; font-weight: 600; position: sticky; top: 0; background: #0d0f12; }
+    video { width: 180px; border-radius: 6px; background: #000; }
+    code { color: #ffd400; }
+  </style>
+</head>
+<body>
+  <h1>ClipForge review — {{JOB_ID}}</h1>
+  <p>Source: <code>{{SOURCE}}</code>. Pick IDs, then run <code>clipforge select &lt;job&gt; --ids ...</code>.</p>
+  <img class="sheet" src="{{SHEET}}" alt="Candidate frame sheet">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Time</th><th>Duration</th><th>Score</th><th>First line</th><th>Hook</th><th>Preview</th></tr>
+    </thead>
+    <tbody>
+      {{ROWS}}
+    </tbody>
+  </table>
+</body>
+</html>
