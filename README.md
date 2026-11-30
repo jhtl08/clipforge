@@ -11,7 +11,8 @@ data/source.mp4
   → faster-whisper transcript
   → Jev-scored 30–120 s candidate windows + frame sheet
   → YOU choose the IDs
-  → ffmpeg cut / 9:16 crop or full-frame fit / hook / ASS captions / loudnorm
+  → native ffmpeg render, or a FableCut project for manual finishing
+  → 9:16 crop / hook / word-timed captions / loudnorm
   → QC + contact sheets
   → posting.csv for human review
 ```
@@ -32,6 +33,9 @@ C:/Users/jhtl/Desktop/clipping/clipforge/scripts/studio.ps1
 It auto-detects the video, creates `<video>_clipforge/` next to it, and walks through probe → transcribe → analyze → review → hooks → FableCut. There is **no video preview during selection**; candidates are shown by script and Jev scores. FableCut gets 20 s of source before and after each moment, prebuilt word-timed captions and a persistent hook so you can trim and refine manually.
 
 See [`docs/studio.md`](docs/studio.md) for the full workflow and workspace layout.
+FableCut is the optional finishing NLE: it opens the selected source segments with
+20 s pre/post pads, a hook and prebuilt 50 px captions, then exports back into the
+ClipForge QC/posting flow. See [FableCut finishing](#fablecut-finishing-optional).
 
 ## Quick start
 
@@ -106,23 +110,25 @@ Jev 1.14 runs through OpenCode Go. The key goes in `.env` as `OPENCODE_API_KEY` 
 
 ## Commands
 
-| Command | Purpose |
-|---|---|
-| `doctor` | Check ffmpeg, Python, dependencies, assets, dirs, disk, filters |
-| `ingest --source /data/x.mp4` | Probe, extract audio/poster, create job |
-| `transcribe <job>` | faster-whisper word timestamps (cache-aware) |
-| `analyze <job> [--focus ...]` | Jev-scored candidate windows + frame sheet |
-| `preview <job>` | 360×640 previews + static gallery |
-| `review <job>` | Print candidate table + review paths |
-| `select <job> --ids ...` | Record the user's choice + rationale + feedback |
-| `render <job>` | Render exactly the selected IDs |
-| `qc <job>` | Technical checks + contact sheets |
-| `post <job> --campaign ...` | Generate `posting.csv`; no upload |
-| `feedback report` | Aggregate decisions/tags; predicted vs actual when available |
-| `studio` | Guided directory-first workflow with hooks and FableCut |
-| `run --source ...` | Ingest→transcribe→analyze→preview, then stop |
-| `clean --job <job>` | Remove `work/` intermediates, keep output |
-| `batch --manifest ...` | Sequential batch runner (optional) |
+| Command                       | Purpose                                                         |
+| ----------------------------- | --------------------------------------------------------------- |
+| `doctor`                      | Check ffmpeg, Python, dependencies, assets, dirs, disk, filters |
+| `ingest --source /data/x.mp4` | Probe, extract audio/poster, create job                         |
+| `transcribe <job>`            | faster-whisper word timestamps (cache-aware)                    |
+| `analyze <job> [--focus ...]` | Jev-scored candidate windows + frame sheet                      |
+| `preview <job>`               | 360×640 previews + static gallery                               |
+| `review <job>`                | Print candidate table + review paths                            |
+| `select <job> --ids ...`      | Record the user's choice + rationale + feedback                 |
+| `render <job>`                | Render exactly the selected IDs                                 |
+| `qc <job>`                    | Technical checks + contact sheets                               |
+| `post <job> --campaign ...`   | Generate `posting.csv`; no upload                               |
+| `fablecut prepare <job>`      | Build a FableCut project from selected source segments          |
+| `fablecut collect <job> ...`  | Import FableCut exports, run QC, regenerate `posting.csv`       |
+| `feedback report`             | Aggregate decisions/tags; predicted vs actual when available    |
+| `studio`                      | Guided directory-first workflow with hooks and FableCut         |
+| `run --source ...`            | Ingest→transcribe→analyze→preview, then stop                    |
+| `clean --job <job>`           | Remove `work/` intermediates, keep output                       |
+| `batch --manifest ...`        | Sequential batch runner (optional)                              |
 
 ## Output layout
 
@@ -137,20 +143,24 @@ jobs/<job>/
 output/<job>/
   clips/<id>/<id>.mp4/.ass/_hook.png/_thumb.jpg/.json
   qc.json, qc_summary.md, posting.csv
+
+<video>_clipforge/fablecut/       # studio FableCut data
+  project.json, media/, blueprints/, exports/
+  START_FABLECUT.ps1 / START_FABLECUT.sh
 ```
 
 ## Measured test (2026-11-18)
 
 Source: `data/sample.mp4` (854×480, 12:39, two-person podcast with cuts), CPU-only Ryzen 5 7520U.
 
-| Stage | Time |
-|---|---:|
-| ingest | 5 s |
-| transcribe `small.en` int8, 6 threads | 18 min 52 s |
-| analyze + frame sheet (20 candidates, pre-Jev heuristic) | 80 s |
-| preview 20 candidates | 5 min 33 s |
-| render 3 selected clips | 3 min 38 s |
-| QC 3 clips | 1 min 45 s |
+| Stage                                                    |        Time |
+| -------------------------------------------------------- | ----------: |
+| ingest                                                   |         5 s |
+| transcribe `small.en` int8, 6 threads                    | 18 min 52 s |
+| analyze + frame sheet (20 candidates, pre-Jev heuristic) |        80 s |
+| preview 20 candidates                                    |  5 min 33 s |
+| render 3 selected clips                                  |  3 min 38 s |
+| QC 3 clips                                               |  1 min 45 s |
 
 `small.en` runs at roughly 1.5× source duration on this CPU. Use `--model base.en` for long sources. The first 3 clips were visually reviewed: hooks, captions and audio were correct; the multi-face fallback is conservative but does not cut a speaker.
 
@@ -165,18 +175,57 @@ Source: `data/sample.mp4` (854×480, 12:39, two-person podcast with cuts), CPU-o
 
 ## FableCut finishing (optional)
 
-The current ffmpeg renderer is the baseline. For better per-shot reframing, editable hook text, word-timed captions and manual timeline overrides, build a FableCut project from the selected clips:
+FableCut is the manual finishing option for better per-shot framing, editable
+hook text, word-timed captions and timeline overrides. The native ffmpeg
+renderer remains the fallback/headless path.
+
+### What `fablecut prepare` creates
+
+- One project per job, with one 9:16 sequence per selected clip.
+- Source-based pre/main/post clips, not the already-rendered 9:16 clips.
+- **20 s of source before and after** the chosen moment as separate linked clips.
+- One linked **stereo audio clip on A1** per segment (no duplicate channel mixes).
+- A persistent hook text box at 90% canvas width with scale-to-fit.
+- **50 px** word-timed captions over the pads and main clip, inside an 864 px
+  text box (108 px left/right padding at 1080 wide).
+- A blueprint per clip with crop/caption/hook/pad metadata.
+
+### Workflow
+
+From the CLI:
 
 ```bash
 ./scripts/clip.sh fablecut prepare <job_id>
 ./scripts/fablecut.sh                 # http://localhost:7777
-# finish/reframe/caption in the UI or via FableCut MCP; export with name c001, c004, ...
+# trim pads, reframe/caption/adjust in the UI
+# export each sequence as c001, c004, ...
 ./scripts/clip.sh fablecut collect <job_id> --campaign config/campaigns/example.yaml
 ```
 
-This writes one project per job with one 9:16 sequence per selected clip, based on the **source** segment (not the already-rendered clip), plus linked audio, 20 s pre/post pads and a hook text clip. `collect` maps exports by clip id, runs QC without requiring baked ASS/hook files, and regenerates `posting.csv`. FableCut runs on the host (Node 22+); Fast export needs host ffmpeg, otherwise use its Realtime export.
+From the studio:
 
-Full workflow, project schema, MCP tools and pitfalls: [`docs/fablecut-integration.md`](docs/fablecut-integration.md) and `.pi/skills/clip-pipeline/references/fablecut.md`.
+1. Select clips in step 4 and choose hooks in step 5.
+2. Build the project in step 6.
+3. Open `fablecut/START_FABLECUT.ps1` or `START_FABLECUT.sh`.
+4. Trim/delete the 20 s pads, reframe, adjust captions and hook, then export each
+   sequence using its clip ID as the filename.
+5. Return to the studio and choose step 7 to collect.
+
+`collect` maps exports by clip ID, copies them into `clips/<id>/`, runs QC
+without requiring baked ASS/hook files, and regenerates `posting.csv`.
+
+### Requirements
+
+- Node 22+ on the host.
+- Chrome or Edge for the FableCut UI.
+- Host ffmpeg for Fast export. Without it, FableCut uses Realtime export.
+- Rebuilding an existing project with `fablecut prepare --force` replaces the
+  timeline (a timestamped backup is kept). Prefer FableCut patches/versions if
+  the user has already edited it.
+
+Full workflow, project schema, MCP tools and pitfalls:
+[`docs/fablecut-integration.md`](docs/fablecut-integration.md) and
+`.pi/skills/clip-pipeline/references/fablecut.md`.
 
 ## Deferred (optional Phase 3/4)
 
