@@ -1,4 +1,4 @@
-"""ClipForge command line interface."""
+"""AutoClipping Tool command line interface."""
 
 from __future__ import annotations
 
@@ -29,8 +29,8 @@ from .ffmpeg import FFmpegError, binary
 from .ffmpeg import run as ffmpeg_run
 
 app = typer.Typer(
-    name="clipforge",
-    help="Local, review-first AI clipping pipeline.",
+    name="autoclipping",
+    help="AutoClipping Tool: local, review-first AI clipping pipeline.",
     no_args_is_help=True,
     add_completion=False,
 )
@@ -39,7 +39,7 @@ console = Console()
 
 def _version_callback(value: bool) -> None:
     if value:
-        console.print(f"clipforge {__version__}")
+        console.print(f"autoclipping {__version__}")
         raise typer.Exit()
 
 
@@ -53,7 +53,7 @@ def main(
         help="Show version and exit.",
     ),
 ) -> None:
-    """ClipForge: long video to review-ready vertical clips."""
+    """AutoClipping Tool: long video to review-ready vertical clips."""
 
 
 def _need(name: str) -> tuple[bool, str]:
@@ -170,7 +170,7 @@ def doctor() -> None:
     except FFmpegError as exc:
         rows.append(("ffmpeg filters", False, str(exc)))
 
-    table = Table(title="ClipForge doctor")
+    table = Table(title="AutoClipping Tool doctor")
     table.add_column("Check")
     table.add_column("Status")
     table.add_column("Detail", overflow="fold")
@@ -190,7 +190,7 @@ def doctor() -> None:
 @app.command()
 def studio(
     video: str | None = typer.Argument(None, help="Video file or folder; omit to auto-detect in the current directory"),
-    workspace: str | None = typer.Option(None, "--workspace", "-w", help="Workspace folder (default: <video>_clipforge)"),
+    workspace: str | None = typer.Option(None, "--workspace", "-w", help="Workspace folder (default: <video>_autoclipping)"),
     model: str | None = typer.Option(None, "--model", help="faster-whisper model (default: small.en)"),
 ) -> None:
     """Guided, directory-first studio: probe, transcribe, analyze, review, hooks, FableCut."""
@@ -221,7 +221,7 @@ def ingest(
     console.print(f"[green]job created:[/green] {job.id}")
     console.print(f"source: {job.data['source']['path']}")
     console.print(f"duration: {job.data['source']['duration']:.1f}s  size: {job.data['source']['width']}x{job.data['source']['height']}")
-    console.print(f"next: ./scripts/clip.sh transcribe {job.id}")
+    console.print(f"next: ./scripts/autoclipping.sh transcribe {job.id}")
 
 
 @app.command()
@@ -280,7 +280,7 @@ def analyze(
     console.print(f"[green]candidates:[/green] {len(candidates)} -> {path}")
     console.print(f"transcript review: {loaded.path / 'candidates.md'}")
     console.print(f"frame sheet:       {loaded.path / 'candidates_sheet.jpg'}")
-    console.print(f"next: ./scripts/clip.sh preview {loaded.id}")
+    console.print(f"next: ./scripts/autoclipping.sh preview {loaded.id}")
 
 
 @app.command()
@@ -341,7 +341,7 @@ def review(
     if mode in {"preview", "both"}:
         gallery = loaded.path / "previews" / "index.html"
         console.print(f"gallery: {_display(gallery)}" if gallery.exists() else "gallery: not rendered yet (run preview)")
-    console.print(f"select: ./scripts/clip.sh select {loaded.id} --ids c001,c004 --rationale \"...\"")
+    console.print(f"select: ./scripts/autoclipping.sh select {loaded.id} --ids c001,c004 --rationale \"...\"")
 
 
 @app.command()
@@ -433,7 +433,7 @@ def select(
     console.print(f"[green]selection written:[/green] {selection_path}")
     for entry in entries:
         console.print(f"  {entry['id']}  {entry.get('hook_text', '')}")
-    console.print(f"next: ./scripts/clip.sh render {loaded.id}")
+    console.print(f"next: ./scripts/autoclipping.sh render {loaded.id}")
 
 
 def _write_review_md(job, selected, selection, rationale: str) -> None:
@@ -462,7 +462,7 @@ def _write_review_md(job, selected, selection, rationale: str) -> None:
             "",
             "- Render exactly these IDs.",
             "- Check `qc_summary.md` and the per-clip contact sheets.",
-            "- Edit `posting.csv` before posting; nothing is uploaded by ClipForge.",
+            "- Edit `posting.csv` before posting; nothing is uploaded by AutoClipping Tool.",
             "",
         ]
     )
@@ -539,7 +539,7 @@ def post(
         console.print(f"[red]post failed: {exc}[/red]")
         raise typer.Exit(code=1) from exc
     console.print(f"[green]posting manifest:[/green] {_display(output)}")
-    console.print("status is needs_review; ClipForge does not upload.")
+    console.print("status is needs_review; AutoClipping Tool does not upload.")
 
 
 feedback_app = typer.Typer(help="Selection feedback used to calibrate the viral rubric.")
@@ -621,10 +621,10 @@ def run(
         console.print(f"review: {_display(gallery)}")
         if not auto:
             console.print("\nPick IDs, then:")
-            console.print(f"  ./scripts/clip.sh select {job.id} --ids c001,c004 --rationale \"...\"")
-            console.print(f"  ./scripts/clip.sh render {job.id}")
-            console.print(f"  ./scripts/clip.sh qc {job.id}")
-            console.print(f"  ./scripts/clip.sh post {job.id} --campaign config/campaigns/example.yaml")
+            console.print(f"  ./scripts/autoclipping.sh select {job.id} --ids c001,c004 --rationale \"...\"")
+            console.print(f"  ./scripts/autoclipping.sh render {job.id}")
+            console.print(f"  ./scripts/autoclipping.sh qc {job.id}")
+            console.print(f"  ./scripts/autoclipping.sh post {job.id} --campaign config/campaigns/example.yaml")
             return
         selected = candidates[: count or 5]
         selection = {

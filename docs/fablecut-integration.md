@@ -2,14 +2,14 @@
 
 **Status:** v0 implemented (project bridge + collect + MCP config); manual finishing workflow is the intended path.
 **Date:** 2026-11-24.
-**Context:** ClipForge already finds candidates and renders reviewable clips. The weak points are the final crop and the hook/caption polish. FableCut is a local browser NLE whose timeline is JSON and whose MCP tools can reframe, caption, inspect frames, version and export. It is a better finishing surface than our static ffmpeg renderer.
+**Context:** AutoClipping Tool already finds candidates and renders reviewable clips. The weak points are the final crop and the hook/caption polish. FableCut is a local browser NLE whose timeline is JSON and whose MCP tools can reframe, caption, inspect frames, version and export. It is a better finishing surface than our static ffmpeg renderer.
 
 ## 1. Recommendation
 
-Use **ClipForge as the producer** and **FableCut as the finishing NLE**:
+Use **AutoClipping Tool as the producer** and **FableCut as the finishing NLE**:
 
 ```text
-ClipForge                         FableCut
+AutoClipping Tool                         FableCut
 ─────────                         ────────
 ingest / transcribe               import source media once
 score candidates                  one 9:16 sequence per selected clip
@@ -26,24 +26,24 @@ The key design rule: **build FableCut projects from the original source segments
 
 ## 1a. What is implemented
 
-- `clipforge fablecut prepare <job>` — creates `fablecut-data/project.json`, copies the source into `fablecut-data/media/`, builds one project per job with one 9:16 sequence per selected clip, one linked stereo audio clip per segment, a hook text clip, and blueprint JSON per clip. Existing projects are not overwritten without `--force` (backup kept).
+- `autoclipping fablecut prepare <job>` — creates `fablecut-data/project.json`, copies the source into `fablecut-data/media/`, builds one project per job with one 9:16 sequence per selected clip, one linked stereo audio clip per segment, a hook text clip, and blueprint JSON per clip. Existing projects are not overwritten without `--force` (backup kept).
 - 20 s pre/post pads — `fablecut prepare` keeps source before and after the chosen moment as separate linked clips so the human can trim. Captions cover the pads and main clip; the hook and main clip start at the real content.
-- `clipforge fablecut collect <job>` — maps `fablecut-data/exports/*.mp4` by clip id (or `--map`), copies exports into `output/<job>/clips/<id>/`, runs QC with `require_graphics=False`, and regenerates `posting.csv` when a campaign is supplied.
+- `autoclipping fablecut collect <job>` — maps `fablecut-data/exports/*.mp4` by clip id (or `--map`), copies exports into `output/<job>/clips/<id>/`, runs QC with `require_graphics=False`, and regenerates `posting.csv` when a campaign is supplied.
 - `.pi/mcp.json` — FableCut MCP server registered (`npx.cmd -y fablecut mcp`, deferred exposure, `fablecut_status` direct). Verified: `pi mcp list` connects, 27 tools.
 - `.pi/prompts/clip-fablecut.md` and `.pi/skills/clip-pipeline/references/fablecut.md` — build → reframe/captions → frame check → manual edit → export → collect.
 - `scripts/fablecut.sh` / `.ps1` — start FableCut with `FABLECUT_DATA_DIR=.../fablecut-data`.
 - FableCut 1.21.0 accepted the generated project: `GET /api/project` returned 200 with `sequence: c001`, sequences c001/c004/c005, each with pre/main/post picture and audio plus a hook and captions.
 - Host ffmpeg is absent; FableCut starts with "real-time export only". Fast export needs host ffmpeg; this is documented as the one operational caveat.
 
-Not implemented yet: per-clip project mode, seeding FableCut with ClipForge's transcript, automated Reframe/Captions orchestration from Pi, and locking/approval automation. Those remain Phase 2/3.
+Not implemented yet: per-clip project mode, seeding FableCut with AutoClipping Tool's transcript, automated Reframe/Captions orchestration from Pi, and locking/approval automation. Those remain Phase 2/3.
 
 ## 1b. Studio integration
 
-The directory-first studio (`docs/studio.md`) uses a per-video FableCut data dir at `<video>_clipforge/fablecut/` and its `START_FABLECUT.*` launcher. The repo-level `.pi/mcp.json` points at `clipforge/fablecut-data`; switch `FABLECUT_DATA_DIR` to the studio workspace when you want Pi MCP tools to drive that project.
+The directory-first studio (`docs/studio.md`) uses a per-video FableCut data dir at `<video>_autoclipping/fablecut/` and its `START_FABLECUT.*` launcher. The repo-level `.pi/mcp.json` points at `fablecut-data`; switch `FABLECUT_DATA_DIR` to the studio workspace when you want Pi MCP tools to drive that project.
 
 ## 2. Why the current renders are weak
 
-| Symptom | Cause in ClipForge |
+| Symptom | Cause in AutoClipping Tool |
 |---|---|
 | Speaker cut off / awkward crop | Static median crop over the whole clip; when two face clusters exist it falls back to a full-frame blurred fit, which looks letterboxed |
 | Hook too large or badly placed | Pillow PNG with fixed font size/top margin; not editable after render |
@@ -73,10 +73,10 @@ FableCut directly addresses these: per-shot subject-aware reframe, editable text
 
 | Option | Assessment |
 |---|---|
-| A. Keep ClipForge renderer, import finished clips into FableCut | **No.** Burned captions and baked crop limit edits; you would re-do work. |
-| B. Replace ClipForge selection with FableCut `highlights` | **Not yet.** It finds moments from motion/sound; our rubric + user choice is more transparent and campaign-aware. Could be an alternative candidate source later. |
-| C. ClipForge selects → FableCut project → user/agent finishes | **Recommended.** Best division of labour: deterministic discovery, professional finishing, human control. |
-| D. Build a custom web editor in ClipForge | **No.** FableCut already is the editor; don't rebuild a timeline UI. |
+| A. Keep AutoClipping Tool renderer, import finished clips into FableCut | **No.** Burned captions and baked crop limit edits; you would re-do work. |
+| B. Replace AutoClipping Tool selection with FableCut `highlights` | **Not yet.** It finds moments from motion/sound; our rubric + user choice is more transparent and campaign-aware. Could be an alternative candidate source later. |
+| C. AutoClipping Tool selects → FableCut project → user/agent finishes | **Recommended.** Best division of labour: deterministic discovery, professional finishing, human control. |
+| D. Build a custom web editor in AutoClipping Tool | **No.** FableCut already is the editor; don't rebuild a timeline UI. |
 
 ## 5. Recommended workflow
 
@@ -86,7 +86,7 @@ FableCut directly addresses these: per-shot subject-aware reframe, editable text
 
 1. Run FableCut locally with an isolated data dir:
    ```bash
-   FABLECUT_DATA_DIR=.../clipforge/fablecut-data npx -y fablecut
+   FABLECUT_DATA_DIR=.../clipping/fablecut-data npx -y fablecut
    ```
    (PowerShell: `$env:FABLECUT_DATA_DIR=...; npx -y fablecut`)
 2. Open `http://localhost:7777`.
@@ -104,13 +104,13 @@ This spike is deliberately manual. It tells us whether the integration is worth 
 Add one command:
 
 ```bash
-clipforge fablecut prepare <job>
+autoclipping fablecut prepare <job>
 ```
 
 It reads `selection.json`, `candidates.json`, `transcript.json` and the campaign, then writes a FableCut data directory:
 
 ```text
-clipforge/fablecut-data/
+fablecut-data/
   project.json
   media/<source>.mp4
   exports/
@@ -146,7 +146,7 @@ Add `.pi/mcp.json`:
       "command": "npx",
       "args": ["-y", "fablecut", "mcp"],
       "env": {
-        "FABLECUT_DATA_DIR": "C:/Users/jhtl/Desktop/clipping/clipforge/fablecut-data"
+        "FABLECUT_DATA_DIR": "C:/Users/jhtl/Desktop/clipping/fablecut-data"
       },
       "exposure": "deferred",
       "toolExposure": { "fablecut_status": "direct" },
@@ -171,7 +171,7 @@ Add a `/clip-fablecut` prompt and a FableCut section in the `clip-pipeline` skil
 Add:
 
 ```bash
-clipforge fablecut collect <job> --exports fablecut-data/exports
+autoclipping fablecut collect <job> --exports fablecut-data/exports
 ```
 
 It maps exported files back to clip IDs, copies them into `output/<job>/clips/<id>/`, writes a small `clip.json` with `source: "fablecut"`, runs the QC checks (resolution, fps, duration, audio, loudness, black frames; skip the ASS/hook file checks), and regenerates `posting.csv`.
@@ -235,10 +235,10 @@ Manual editing in the FableCut UI always wins. After the user signs off, **lock*
 
 | File | Purpose |
 |---|---|
-| `src/clipforge/fablecut.py` | **done** — `prepare`, project/sequence builder, media copy, overrides, `collect` |
+| `src/autoclipping/fablecut.py` | **done** — `prepare`, project/sequence builder, media copy, overrides, `collect` |
 | `config/default.toml` → `[fablecut]` | **done** — data dir, export preset, project mode |
-| `src/clipforge/qc.py` | **done** — `require_graphics` flag; FableCut exports skip ASS/hook checks |
-| `src/clipforge/posting.py` | **done** — accepts FableCut-exported `clip.json` (no change needed) |
+| `src/autoclipping/qc.py` | **done** — `require_graphics` flag; FableCut exports skip ASS/hook checks |
+| `src/autoclipping/posting.py` | **done** — accepts FableCut-exported `clip.json` (no change needed) |
 | `.pi/mcp.json` | **done** — FableCut MCP server |
 | `.pi/prompts/clip-fablecut.md` | **done** — build → reframe/captions → frame check → manual edit → export |
 | `.pi/skills/clip-pipeline/SKILL.md` | **done** — FableCut section + manual-override rules |
@@ -248,7 +248,7 @@ Manual editing in the FableCut UI always wins. After the user signs off, **lock*
 | `tests/test_fablecut.py` | **done** — project schema, clip mapping, override precedence, prepare/collect helpers |
 | `.gitignore` / `.dockerignore` | **done** — `fablecut-data/` |
 
-Implemented as one bridge module + config section + prompt/skill reference + tests. FableCut runs on the host; ClipForge remains Dockerized. If Fast export is needed, install ffmpeg on the host (`winget install Gyan.FFmpeg`) or use FableCut's Realtime browser export.
+Implemented as one bridge module + config section + prompt/skill reference + tests. FableCut runs on the host; AutoClipping Tool remains Dockerized. If Fast export is needed, install ffmpeg on the host (`winget install Gyan.FFmpeg`) or use FableCut's Realtime browser export.
 
 ## 8. Phases and acceptance
 
@@ -262,14 +262,14 @@ Implemented as one bridge module + config section + prompt/skill reference + tes
 
 ## 9. Risks and constraints
 
-- **Host ffmpeg**: FableCut Fast export and `fablecut_highlights` need ffmpeg on PATH. Current host has none. Either install ffmpeg for FableCut, run FableCut in a Node+ffmpeg container, or accept browser Realtime export. Do not confuse this with ClipForge's containerized ffmpeg.
+- **Host ffmpeg**: FableCut Fast export and `fablecut_highlights` need ffmpeg on PATH. Current host has none. Either install ffmpeg for FableCut, run FableCut in a Node+ffmpeg container, or accept browser Realtime export. Do not confuse this with AutoClipping Tool's containerized ffmpeg.
 - **Browser dependency**: export/frames need Chrome/Edge. The machine has both.
-- **FableCut is young** (v1.21, single maintainer). Treat it as a finishing tool, not the system of record; keep ClipForge manifests and source media.
+- **FableCut is young** (v1.21, single maintainer). Treat it as a finishing tool, not the system of record; keep AutoClipping Tool manifests and source media.
 - **Captions after cuts**: make captions after the final cut; a cut through a caption shortens it but does not re-time words. Re-run captions after trimming.
 - **Project drift**: agents must use `fablecut_patch_project`/`baseRevision`, not overwrite `project.json`; run `fablecut_versions` before edits.
-- **Transcripts**: FableCut transcribes in the browser with Whisper; it may differ from ClipForge's `small.en`. For v0, let FableCut transcribe the short clip. Later, write our transcript into FableCut's `analysis/transcripts/` cache or import SRT/VTT.
+- **Transcripts**: FableCut transcribes in the browser with Whisper; it may differ from AutoClipping Tool's `small.en`. For v0, let FableCut transcribe the short clip. Later, write our transcript into FableCut's `analysis/transcripts/` cache or import SRT/VTT.
 - **Manual crop vs Reframe**: Reframe leaves hand-moved clips alone; choose one. If the user manually crops, do not run Reframe over it.
-- **Licensing**: FableCut MIT; Google Fonts loaded by name; do not add unlicensed music. ClipForge's campaign disclosure still applies.
+- **Licensing**: FableCut MIT; Google Fonts loaded by name; do not add unlicensed music. AutoClipping Tool's campaign disclosure still applies.
 - **Token cost**: FableCut has many tools; use deferred MCP exposure, `compact:true`, `frame` images only when needed, and one patch per batch.
 
 ## 10. Minimal path I recommend
@@ -283,6 +283,6 @@ Implemented as one bridge module + config section + prompt/skill reference + tes
 ## 11. Open questions
 
 - One project per job with sequences, or one project per clip? Start with per-job sequences; fall back to per-clip if export/sequence handling is awkward.
-- Use FableCut's browser Whisper or seed it with ClipForge's transcript? Start with FableCut's transcript for the selected short clip; seed the cache later if accuracy is worse.
+- Use FableCut's browser Whisper or seed it with AutoClipping Tool's transcript? Start with FableCut's transcript for the selected short clip; seed the cache later if accuracy is worse.
 - Fast export (host ffmpeg) or Realtime browser export for v1? Start with Realtime if ffmpeg is not installed; install ffmpeg only if export quality/speed justifies it.
 - Should FableCut become the default final renderer, or stay an optional "polish" path until 5–10 clips have been compared? Keep it optional until the comparison is clear.

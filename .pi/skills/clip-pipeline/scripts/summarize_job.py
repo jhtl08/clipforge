@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize a ClipForge job's stages, selection and QC. Stdlib only."""
+"""Summarize a AutoClipping Tool job's stages, selection and QC. Stdlib only."""
 
 from __future__ import annotations
 

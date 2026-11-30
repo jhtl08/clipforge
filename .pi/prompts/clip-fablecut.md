@@ -1,12 +1,12 @@
 ---
-description: Finish the selected ClipForge clips in FableCut, with manual UI overrides
+description: Finish the selected AutoClipping Tool clips in FableCut, with manual UI overrides
 argument-hint: "<job_id>"
 ---
 Load the `clip-pipeline` skill and read `references/fablecut.md`.
 
 1. Build the FableCut project from the user's selection:
    ```bash
-   ./scripts/clip.sh fablecut prepare "$1"
+   ./scripts/autoclipping.sh fablecut prepare "$1"
    ```
    Do not overwrite an existing project unless the user explicitly approves `--force`.
 
@@ -34,7 +34,7 @@ Load the `clip-pipeline` skill and read `references/fablecut.md`.
 
 7. Bring exports back:
    ```bash
-   ./scripts/clip.sh fablecut collect "$1" --campaign config/campaigns/example.yaml
+   ./scripts/autoclipping.sh fablecut collect "$1" --campaign config/campaigns/example.yaml
    ```
    This maps exports by clip id, runs QC without requiring baked ASS/hook files, and regenerates `posting.csv`.
 

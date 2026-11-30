@@ -1,7 +1,7 @@
 """Word-timed ASS captions (Python port of MIT ffmpeg-word-captions).
 
 Original: https://github.com/CosLynxAI/ffmpeg-word-captions (MIT, Copyright (c) 2026 Coslynx).
-This port keeps the line-breaking and ASS style logic, adapted for ClipForge.
+This port keeps the line-breaking and ASS style logic, adapted for AutoClipping Tool.
 """
 
 from __future__ import annotations

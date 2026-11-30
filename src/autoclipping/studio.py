@@ -108,7 +108,7 @@ class Studio:
                     console.print(f"[yellow]recovered selections:[/yellow] {', '.join(recovered)}")
         else:
             data = {
-                "schema": "clipforge-studio/1",
+                "schema": "autoclipping-studio/1",
                 "id": self.video.stem,
                 "created_at": utc_now(),
                 "source": {"path": str(self.video), "name": self.video.name},
@@ -163,7 +163,7 @@ class Studio:
 
     def _write_readme(self) -> None:
         selected = self.job.data.get("selected", [])
-        text = f"""# {self.video.stem} — ClipForge studio
+        text = f"""# {self.video.stem} — AutoClipping Tool studio
 
 Source: `{self.video.name}`  
 Workspace: `{self.host_workspace}`  
@@ -189,7 +189,7 @@ qc.json / qc_summary.md
 
 ## Steps
 
-1. `clipforge studio <video>` from the folder containing the video (or use the wrapper).
+1. `autoclipping studio <video>` from the folder containing the video (or use the wrapper).
 2. Ingest/probe, transcribe, analyze.
 3. Review candidates by script, Jev scores and moment type. Select or discard.
 4. Choose or write a hook. It stays visible for the whole clip.
@@ -580,7 +580,10 @@ def _tc(seconds: float) -> str:
 
 def run_studio(video_arg: str | None, workspace_arg: str | None, model: str | None) -> None:
     video = find_video(video_arg)
-    workspace = Path(workspace_arg).expanduser() if workspace_arg else video.parent / f"{video.stem}_clipforge"
+    if workspace_arg:
+        workspace = Path(workspace_arg).expanduser()
+    else:
+        workspace = video.parent / f"{video.stem}_autoclipping"
     if not workspace.is_absolute():
         workspace = Path.cwd() / workspace
     host_root = os.environ.get("STUDIO_HOST_DIR")
@@ -590,7 +593,7 @@ def run_studio(video_arg: str | None, workspace_arg: str | None, model: str | No
         Panel(
             f"[bold]{video.name}[/bold]\nworkspace: {workspace}\nhost: {host_workspace}\n\n"
             "Guided, human-in-the-loop. Nothing renders until you choose clips.",
-            title="ClipForge studio",
+            title="AutoClipping Tool studio",
             border_style="green",
         )
     )

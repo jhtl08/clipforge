@@ -10,24 +10,24 @@ From the folder that contains the video:
 
 ```bash
 # Git Bash
-/c/Users/jhtl/Desktop/clipping/clipforge/scripts/studio.sh
+/c/Users/jhtl/Desktop/clipping/scripts/studio.sh
 
 # PowerShell
-C:\Users\jhtl\Desktop\clipping\clipforge\scripts\studio.ps1
+C:\Users\jhtl\Desktop\clipping\scripts\studio.ps1
 ```
 
 If the folder has one video, it is detected automatically. With several videos
 the studio shows a numbered list. You can also pass a file or folder:
 
 ```bash
-/c/.../clipforge/scripts/studio.sh interview.mp4
+/c/.../scripts/studio.sh interview.mp4
 ```
 
 The wrapper mounts the current folder at `/studio` inside the container and
 creates:
 
 ```text
-<video_stem>_clipforge/
+<video_stem>_autoclipping/
   README.md
   project.json
   audio.wav
@@ -78,7 +78,7 @@ Nothing is uploaded.
 ## Requirements / caveats
 
 - An OpenCode Go subscription and an API key in `.env` (`OPENCODE_API_KEY`). See [`jev.md`](jev.md).
-- Node 22+ and Chrome/Edge for FableCut (host, not the ClipForge container).
+- Node 22+ and Chrome/Edge for FableCut (host, not the AutoClipping Tool container).
 - FableCut Fast export needs host ffmpeg; without it FableCut uses real-time
   export.
 - The 20 s pre/post pads are separate linked clips. Trim or delete them in

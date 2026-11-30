@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a ClipForge job before rendering. Stdlib only."""
+"""Validate a AutoClipping Tool job before rendering. Stdlib only."""
 
 from __future__ import annotations
 

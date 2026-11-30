@@ -26,5 +26,5 @@ COPY tests ./tests
 
 RUN pip install --no-cache-dir --no-deps -e .
 
-ENTRYPOINT ["clipforge"]
+ENTRYPOINT ["autoclipping"]
 CMD ["--help"]

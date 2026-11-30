@@ -1,4 +1,4 @@
-# ClipForge — project instructions for Pi
+# AutoClipping Tool — project instructions for Pi
 
 ## What this is
 
@@ -11,27 +11,27 @@ Read `PLAN.md` for the approved design and `docs/` for setup/architecture. The r
 - Docker-first. Run everything through the wrappers; do not install host ffmpeg/Python.
 - Container paths: source `/data/...`, jobs `/app/jobs/...`, output `/app/output/...`, config `/app/config/...`.
 - Host paths: `data/`, `jobs/`, `output/`, `config/`, `assets/`.
-- Wrappers: `./scripts/clip.sh` (Git Bash), `.\scripts\clip.ps1` (PowerShell).
+- Wrappers: `./scripts/autoclipping.sh` (Git Bash), `.\scripts\autoclipping.ps1` (PowerShell).
 
 ## Commands
 
 ```bash
-./scripts/clip.sh doctor
+./scripts/autoclipping.sh doctor
 ./scripts/studio.sh          # from a folder containing a video
-./scripts/clip.sh ingest --source /data/sample.mp4 --campaign config/campaigns/example.yaml
-./scripts/clip.sh transcribe <job_id> [--model base.en]
-./scripts/clip.sh analyze <job_id> [--top 20] [--focus "hot takes, personal story"]
-./scripts/clip.sh preview <job_id> [--top 20]
-./scripts/clip.sh review <job_id> --mode both
-./scripts/clip.sh select <job_id> --ids c001,c004 --rationale "..."
-./scripts/clip.sh render <job_id>
-./scripts/clip.sh qc <job_id>
-./scripts/clip.sh post <job_id> --campaign config/campaigns/example.yaml
-./scripts/clip.sh fablecut prepare <job_id>
-./scripts/clip.sh fablecut collect <job_id> --campaign config/campaigns/example.yaml
-./scripts/clip.sh feedback report
-./scripts/clip.sh status <job_id>
-./scripts/clip.sh run --source /data/sample.mp4 --campaign config/campaigns/example.yaml
+./scripts/autoclipping.sh ingest --source /data/sample.mp4 --campaign config/campaigns/example.yaml
+./scripts/autoclipping.sh transcribe <job_id> [--model base.en]
+./scripts/autoclipping.sh analyze <job_id> [--top 20] [--focus "hot takes, personal story"]
+./scripts/autoclipping.sh preview <job_id> [--top 20]
+./scripts/autoclipping.sh review <job_id> --mode both
+./scripts/autoclipping.sh select <job_id> --ids c001,c004 --rationale "..."
+./scripts/autoclipping.sh render <job_id>
+./scripts/autoclipping.sh qc <job_id>
+./scripts/autoclipping.sh post <job_id> --campaign config/campaigns/example.yaml
+./scripts/autoclipping.sh fablecut prepare <job_id>
+./scripts/autoclipping.sh fablecut collect <job_id> --campaign config/campaigns/example.yaml
+./scripts/autoclipping.sh feedback report
+./scripts/autoclipping.sh status <job_id>
+./scripts/autoclipping.sh run --source /data/sample.mp4 --campaign config/campaigns/example.yaml
 ```
 
 `run` stops after producing candidates + previews unless `--auto` is explicitly requested.
@@ -39,7 +39,7 @@ Read `PLAN.md` for the approved design and `docs/` for setup/architecture. The r
 ## Studio workflow (directory-first)
 
 From a folder containing a video, run `./scripts/studio.sh` (Git Bash) or
-`.\scripts\studio.ps1` (PowerShell). It creates `<video>_clipforge/` next to the
+`.\scripts\studio.ps1` (PowerShell). It creates `<video>_autoclipping/` next to the
 video and walks through probe → transcribe → analyze → review → hooks → FableCut
 → collect. Selection is user-driven; there is no video preview during review.
 FableCut gets one sequence per selected clip with 20 s pre/post pads, a
@@ -91,8 +91,8 @@ Optional FableCut finishing: after selection, `fablecut prepare` builds a FableC
 ## Testing
 
 ```bash
-docker compose run --rm --entrypoint pytest clipforge -q
-docker compose run --rm --entrypoint ruff clipforge check src tests
+docker compose run --rm --entrypoint pytest autoclipping -q
+docker compose run --rm --entrypoint ruff autoclipping check src tests
 ```
 
 ## Skill
@@ -101,14 +101,14 @@ Read `.pi/skills/clip-pipeline/SKILL.md` before a review or render. Use `referen
 
 ## Project map
 
-- `src/clipforge/` — CLI and pipeline modules
+- `src/autoclipping/` — CLI and pipeline modules
 - `.pi/skills/clip-pipeline/` — review workflow, Jev signals, checks
 - `.pi/prompts/` — `/clip-*` commands
 - `config/` — defaults and campaign briefs
 - `data/` — sources and feedback log (gitignored)
 - `jobs/` — intermediates and candidate artifacts
 - `output/` — final clips, QC and posting manifest
-- `<video>_clipforge/` — studio workspace (next to the video; not in this repo)
+- `<video>_autoclipping/` — studio workspace (next to the video; not in this repo)
 - `fablecut-data/` — generated FableCut project/media/exports (gitignored)
 - `assets/` — Anton font + YuNet model (licenses included)
 - `tests/` — unit and integration tests

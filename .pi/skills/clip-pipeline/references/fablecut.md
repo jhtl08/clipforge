@@ -1,8 +1,8 @@
 # FableCut finishing reference
 
-Use this when ClipForge has selected clips and the user wants better crops,
+Use this when AutoClipping Tool has selected clips and the user wants better crops,
 hook text, captions or manual timeline edits. FableCut is the finishing NLE;
-ClipForge remains the producer and QC/posting system.
+AutoClipping Tool remains the producer and QC/posting system.
 
 ## Prerequisites
 
@@ -16,7 +16,7 @@ ClipForge remains the producer and QC/posting system.
 ## Start
 
 ```bash
-./scripts/clip.sh fablecut prepare <job_id>
+./scripts/autoclipping.sh fablecut prepare <job_id>
 ./scripts/fablecut.sh          # http://localhost:7777
 ```
 
@@ -54,7 +54,7 @@ preset. Manual crop entries set `skip_reframe: true`.
 7. `fablecut_frame {time}` — inspect crop, hook, caption sync.
 8. `fablecut_patch_project` — targeted `updateClip` for hook/caption/crop.
 9. `fablecut_export {preset:"tiktok", name:"c001"}` — export per sequence.
-10. `clipforge fablecut collect <job> --campaign ...` — QC + posting.
+10. `autoclipping fablecut collect <job> --campaign ...` — QC + posting.
 
 Use `baseRevision` on patches when the user may be editing. Never overwrite
 `project.json` directly. `fablecut_set_project` is conflict-checked but still
@@ -101,7 +101,7 @@ existing project.
 - **Fast export**: needs host ffmpeg; otherwise use Realtime or install ffmpeg.
 - **Project drift**: only patch, use `baseRevision`, versions and locks.
 - **Transcripts**: FableCut transcribes in the browser. If its text is worse than
-  ClipForge's `small.en`, correct captions in the UI or seed its transcript cache
+  AutoClipping Tool's `small.en`, correct captions in the UI or seed its transcript cache
   in a later iteration.
 - **Licensing**: no unlicensed music; campaign disclosure still applies.
-- **FableCut is young**: keep ClipForge manifests/source as the system of record.
+- **FableCut is young**: keep AutoClipping Tool manifests/source as the system of record.

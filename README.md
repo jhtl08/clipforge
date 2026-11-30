@@ -1,4 +1,4 @@
-# ClipForge
+# AutoClipping Tool
 
 Local, review-first clipping pipeline: long video → **Jev-selected** candidate moments → transcript review → **user-selected** 9:16 clips with hooks, word-synced captions, QC and `posting.csv`.
 
@@ -25,17 +25,17 @@ Run this from the folder containing the video:
 
 ```bash
 # Git Bash
-/c/Users/jhtl/Desktop/clipping/clipforge/scripts/studio.sh
+/c/Users/jhtl/Desktop/clipping/scripts/studio.sh
 # PowerShell
-C:/Users/jhtl/Desktop/clipping/clipforge/scripts/studio.ps1
+C:/Users/jhtl/Desktop/clipping/scripts/studio.ps1
 ```
 
-It auto-detects the video, creates `<video>_clipforge/` next to it, and walks through probe → transcribe → analyze → review → hooks → FableCut. There is **no video preview during selection**; candidates are shown by script and Jev scores. FableCut gets 20 s of source before and after each moment, prebuilt word-timed captions and a persistent hook so you can trim and refine manually.
+It auto-detects the video, creates `<video>_autoclipping/` next to it, and walks through probe → transcribe → analyze → review → hooks → FableCut. There is **no video preview during selection**; candidates are shown by script and Jev scores. FableCut gets 20 s of source before and after each moment, prebuilt word-timed captions and a persistent hook so you can trim and refine manually.
 
 See [`docs/studio.md`](docs/studio.md) for the full workflow and workspace layout.
 FableCut is the optional finishing NLE: it opens the selected source segments with
 20 s pre/post pads, a hook and prebuilt 50 px captions, then exports back into the
-ClipForge QC/posting flow. See [FableCut finishing](#fablecut-finishing-optional).
+AutoClipping Tool QC/posting flow. See [FableCut finishing](#fablecut-finishing-optional).
 
 ## Quick start
 
@@ -51,26 +51,26 @@ Then:
 
 ```bash
 docker compose build
-./scripts/clip.sh doctor
-./scripts/clip.sh run --source /data/sample.mp4 --campaign config/campaigns/example.yaml
+./scripts/autoclipping.sh doctor
+./scripts/autoclipping.sh run --source /data/sample.mp4 --campaign config/campaigns/example.yaml
 ```
 
 `run` stops after producing candidates and previews. It does **not** pick clips for you. Review:
 
 ```bash
-./scripts/clip.sh review <job_id> --mode both
+./scripts/autoclipping.sh review <job_id> --mode both
 ```
 
 Then choose IDs and render exactly those:
 
 ```bash
-./scripts/clip.sh select <job_id> --ids c001,c004,c007 --rationale "strong claim, clear stakes"
-./scripts/clip.sh render <job_id>
-./scripts/clip.sh qc <job_id>
-./scripts/clip.sh post <job_id> --campaign config/campaigns/example.yaml
+./scripts/autoclipping.sh select <job_id> --ids c001,c004,c007 --rationale "strong claim, clear stakes"
+./scripts/autoclipping.sh render <job_id>
+./scripts/autoclipping.sh qc <job_id>
+./scripts/autoclipping.sh post <job_id> --campaign config/campaigns/example.yaml
 ```
 
-PowerShell: replace `./scripts/clip.sh` with `.\scripts\clip.ps1`.
+PowerShell: replace `./scripts/autoclipping.sh` with `.\scripts\autoclipping.ps1`.
 
 ## Pi workflow
 
@@ -99,12 +99,12 @@ The default is **user choice**. `--auto` exists as a baseline only and is never 
 You can give Jev an optional editorial focus:
 
 ```bash
-./scripts/clip.sh analyze <job_id> --focus "hot takes, personal story"
+./scripts/autoclipping.sh analyze <job_id> --focus "hot takes, personal story"
 ```
 
 Leave `--focus` out for the default behavior. The studio asks for it when you choose Analyze.
 
-When a clip is built for FableCut, ClipForge keeps **20 s of source before and after** the chosen moment as separate linked clips. Captions cover the pads and the main clip; the hook and main clip start at the real content, so the pads are easy to trim or delete. The native renderer does not add pads.
+When a clip is built for FableCut, AutoClipping Tool keeps **20 s of source before and after** the chosen moment as separate linked clips. Captions cover the pads and the main clip; the hook and main clip start at the real content, so the pads are easy to trim or delete. The native renderer does not add pads.
 
 Jev 1.14 runs through OpenCode Go. The key goes in `.env` as `OPENCODE_API_KEY` (or `JEV_API_KEY`); see [`docs/jev.md`](docs/jev.md).
 
@@ -144,7 +144,7 @@ output/<job>/
   clips/<id>/<id>.mp4/.ass/_hook.png/_thumb.jpg/.json
   qc.json, qc_summary.md, posting.csv
 
-<video>_clipforge/fablecut/       # studio FableCut data
+<video>_autoclipping/fablecut/       # studio FableCut data
   project.json, media/, blueprints/, exports/
   START_FABLECUT.ps1 / START_FABLECUT.sh
 ```
@@ -195,11 +195,11 @@ renderer remains the fallback/headless path.
 From the CLI:
 
 ```bash
-./scripts/clip.sh fablecut prepare <job_id>
+./scripts/autoclipping.sh fablecut prepare <job_id>
 ./scripts/fablecut.sh                 # http://localhost:7777
 # trim pads, reframe/caption/adjust in the UI
 # export each sequence as c001, c004, ...
-./scripts/clip.sh fablecut collect <job_id> --campaign config/campaigns/example.yaml
+./scripts/autoclipping.sh fablecut collect <job_id> --campaign config/campaigns/example.yaml
 ```
 
 From the studio:
@@ -230,7 +230,7 @@ Full workflow, project schema, MCP tools and pitfalls:
 ## Deferred (optional Phase 3/4)
 
 - Per-scene dynamic crops and two-speaker split-screen in the native ffmpeg renderer. The FableCut path is the recommended quality path for those.
-- A ClipForge MCP server / Pi extension. FableCut MCP is wired; ClipForge itself stays CLI + skill.
+- A AutoClipping Tool MCP server / Pi extension. FableCut MCP is wired; AutoClipping Tool itself stays CLI + skill.
 - Official API upload, scheduling and analytics ingestion. These are Phase 4 and are not in v1; `posting.csv` is the handoff.
 - Additional decision models or a hosted judge. Jev is the only selection model in this version.
 
@@ -241,13 +241,13 @@ Full workflow, project schema, MCP tools and pitfalls:
 ## Testing
 
 ```bash
-docker compose run --rm --entrypoint pytest clipforge -q
-docker compose run --rm --entrypoint ruff clipforge check src tests
+docker compose run --rm --entrypoint pytest autoclipping -q
+docker compose run --rm --entrypoint ruff autoclipping check src tests
 ```
 
 ## License / assets
 
 - Anton font: SIL OFL 1.1 (`assets/fonts/OFL-Anton.txt`).
 - YuNet face model: MIT (`assets/models/LICENSE-yunet`); WIDER FACE training-data caveat noted in `PLAN.md`.
-- ASS caption logic ported from `CosLynxAI/ffmpeg-word-captions` (MIT); attribution kept in `src/clipforge/render/captions.py`.
+- ASS caption logic ported from `CosLynxAI/ffmpeg-word-captions` (MIT); attribution kept in `src/autoclipping/render/captions.py`.
 - ffmpeg is the Debian package; check GPL implications if you distribute the image.

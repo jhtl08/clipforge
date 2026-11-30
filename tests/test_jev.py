@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from clipforge.analyze.jev import JevError, JevScorer, duration_options
-from clipforge.config import AppConfig
+from autoclipping.analyze.jev import JevError, JevScorer, duration_options
+from autoclipping.config import AppConfig
 
 
 def _answers() -> dict:

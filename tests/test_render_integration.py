@@ -3,14 +3,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from clipforge.config import AppConfig
-from clipforge.ffmpeg import binary, run
-from clipforge.jobs import Job
+from autoclipping.config import AppConfig
+from autoclipping.ffmpeg import binary, run
+from autoclipping.jobs import Job
 
 
 def test_render_selected_end_to_end(tmp_path: Path, monkeypatch) -> None:
-    from clipforge import jobs as jobs_module
-    from clipforge.render.compose import render_selected
+    from autoclipping import jobs as jobs_module
+    from autoclipping.render.compose import render_selected
 
     source = tmp_path / "source.mp4"
     run(
@@ -110,7 +110,7 @@ def test_render_selected_end_to_end(tmp_path: Path, monkeypatch) -> None:
     clip = outputs[0]
     assert clip.exists()
 
-    from clipforge.ffmpeg import display_size, probe
+    from autoclipping.ffmpeg import display_size, probe
 
     info = probe(clip)
     width, height, _ = display_size(info)

@@ -15,10 +15,10 @@ data/source.mp4
 
 ## Optional FableCut branch
 
-After selection, `clipforge fablecut prepare` builds `fablecut-data/project.json`:
-one project per job, one 9:16 sequence per selected clip, source video + linked
-one stereo audio clip + hook text clip. FableCut (host, Node 22+) finishes reframe, captions
-and manual timeline edits; `clipforge fablecut collect` maps exports back into
+After selection, `autoclipping fablecut prepare` builds `fablecut-data/project.json`:
+one project per job, one 9:16 sequence per selected clip, source video + one
+stereo audio clip + hook text clip. FableCut (host, Node 22+) finishes reframe, captions
+and manual timeline edits; `autoclipping fablecut collect` maps exports back into
 `output/<job>/clips/`, runs QC without baked ASS/hook checks, and regenerates
 `posting.csv`.
 
@@ -28,20 +28,20 @@ The native ffmpeg renderer remains the fallback/headless path.
 
 | Module | Responsibility |
 |---|---|
-| `clipforge.cli` | Typer commands and display |
-| `clipforge.config` | TOML config and paths |
-| `clipforge.jobs` | Job manifest, atomic JSON, stage status |
-| `clipforge.ffmpeg` | ffmpeg/ffprobe wrappers |
-| `clipforge.ingest` | Source validation, audio/poster extraction |
-| `clipforge.transcribe` | faster-whisper wrapper, cache, filtering |
-| `clipforge.analyze` | Sentence builder, window seeding, Jev client, candidates, frame sheet |
-| `clipforge.preview` | Low-res previews, static gallery |
-| `clipforge.render` | Cut, reframe/fit, hook, captions, compose |
-| `clipforge.qc` | Technical checks and contact sheets |
-| `clipforge.brief` | Campaign YAML and overrides |
-| `clipforge.posting` | `posting.csv` |
-| `clipforge.feedback` | Append-only selection feedback |
-| `clipforge.fablecut` | FableCut project builder + export collector |
+| `autoclipping.cli` | Typer commands and display |
+| `autoclipping.config` | TOML config and paths |
+| `autoclipping.jobs` | Job manifest, atomic JSON, stage status |
+| `autoclipping.ffmpeg` | ffmpeg/ffprobe wrappers |
+| `autoclipping.ingest` | Source validation, audio/poster extraction |
+| `autoclipping.transcribe` | faster-whisper wrapper, cache, filtering |
+| `autoclipping.analyze` | Sentence builder, window seeding, Jev client, candidates, frame sheet |
+| `autoclipping.preview` | Low-res previews, static gallery |
+| `autoclipping.render` | Cut, reframe/fit, hook, captions, compose |
+| `autoclipping.qc` | Technical checks and contact sheets |
+| `autoclipping.brief` | Campaign YAML and overrides |
+| `autoclipping.posting` | `posting.csv` |
+| `autoclipping.feedback` | Append-only selection feedback |
+| `autoclipping.fablecut` | FableCut project builder + export collector |
 
 ## Paths
 

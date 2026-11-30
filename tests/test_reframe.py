@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from clipforge.config import AppConfig
-from clipforge.render.reframe import build_filter
+from autoclipping.config import AppConfig
+from autoclipping.render.reframe import build_filter
 
 
 def test_crop_filter_contains_crop_and_scale() -> None:

@@ -1,6 +1,6 @@
 # Jev 1.14 selection
 
-ClipForge uses **Jev 1.14** through the OpenCode Go subscription. Jev is a
+AutoClipping Tool uses **Jev 1.14** through the OpenCode Go subscription. Jev is a
 System One decision model: it does not write text; it answers typed questions
 with calibrated scores and choices.
 
@@ -9,7 +9,7 @@ with calibrated scores and choices.
 Put the OpenCode Console API key in the project `.env` file:
 
 ```text
-C:\Users\jhtl\Desktop\clipping\clipforge\.env
+C:\Users\jhtl\Desktop\clipping\autoclipping\.env
 ```
 
 ```env
@@ -28,7 +28,7 @@ JEV_BASE_URL=https://opencode.ai/inference/go/systemone/v1
 JEV_MODEL=jev-1.14
 ```
 
-ClipForge appends `/systemone`, producing:
+AutoClipping Tool appends `/systemone`, producing:
 
 ```text
 https://opencode.ai/inference/go/systemone/v1/systemone
@@ -60,7 +60,7 @@ are no tiers or context checks. The human chooses the final IDs.
 Add an editorial focus when running analysis:
 
 ```bash
-./scripts/clip.sh analyze <job_id> --focus "hot takes, personal story"
+./scripts/autoclipping.sh analyze <job_id> --focus "hot takes, personal story"
 ```
 
 The studio asks for the same text at step 3. Leave it blank to use the default
@@ -70,7 +70,7 @@ stored in `candidates.json` under `config.focus` and shown in `candidates.md`.
 
 ## Division and overlap
 
-ClipForge does **not** send the full transcript to Jev. It builds windows of at
+AutoClipping Tool does **not** send the full transcript to Jev. It builds windows of at
 most `max_duration` (120 s by default) and sends one state per window. Starts
 are at least `candidate_stride` seconds apart (30 s by default), so adjacent
 windows overlap by about 90 s. For long sources the stride grows only as needed

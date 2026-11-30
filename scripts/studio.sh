@@ -9,4 +9,4 @@ MSYS_NO_PATHCONV=1 exec docker compose run --rm \
   -v "$HOST_DIR:/studio" \
   -e "STUDIO_HOST_DIR=$HOST_DIR" \
   -w /studio \
-  clipforge studio "$@"
+  autoclipping studio "$@"

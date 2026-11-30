@@ -1,6 +1,6 @@
 # Campaign brief reference
 
-Campaigns live in `config/campaigns/*.yaml` and are loaded by `clipforge.brief`.
+Campaigns live in `config/campaigns/*.yaml` and are loaded by `autoclipping.brief`.
 
 ## Fields
 

@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from clipforge import qc
-from clipforge.config import AppConfig
+from autoclipping import qc
+from autoclipping.config import AppConfig
 
 
 def test_qc_clip_pass(tmp_path: Path, monkeypatch) -> None:

@@ -10,17 +10,17 @@
 
 ```bash
 docker compose build
-./scripts/clip.sh doctor
-./scripts/clip.sh run --source /data/sample.mp4 --campaign config/campaigns/example.yaml
+./scripts/autoclipping.sh doctor
+./scripts/autoclipping.sh run --source /data/sample.mp4 --campaign config/campaigns/example.yaml
 ```
 
 `run` stops after producing the candidate pool and previews. Pick IDs, then render:
 
 ```bash
-./scripts/clip.sh select <job_id> --ids c001,c004,c007 --rationale "..." --tags strong_claim,story
-./scripts/clip.sh render <job_id>
-./scripts/clip.sh qc <job_id>
-./scripts/clip.sh post <job_id> --campaign config/campaigns/example.yaml
+./scripts/autoclipping.sh select <job_id> --ids c001,c004,c007 --rationale "..." --tags strong_claim,story
+./scripts/autoclipping.sh render <job_id>
+./scripts/autoclipping.sh qc <job_id>
+./scripts/autoclipping.sh post <job_id> --campaign config/campaigns/example.yaml
 ```
 
 ## Sample fixture
@@ -71,13 +71,13 @@ Notes:
 
 ## FableCut finishing (optional)
 
-FableCut runs on the host, not in the ClipForge container.
+FableCut runs on the host, not in the AutoClipping Tool container.
 
 ```bash
-./scripts/clip.sh fablecut prepare <job_id>
+./scripts/autoclipping.sh fablecut prepare <job_id>
 ./scripts/fablecut.sh
 # finish/reframe/caption in the UI or via MCP
-./scripts/clip.sh fablecut collect <job_id> --campaign config/campaigns/example.yaml
+./scripts/autoclipping.sh fablecut collect <job_id> --campaign config/campaigns/example.yaml
 ```
 
 Requires Node 22+ and Chrome/Edge. FableCut Fast export needs ffmpeg on the host;

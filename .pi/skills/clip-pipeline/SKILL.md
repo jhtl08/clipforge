@@ -1,9 +1,9 @@
 ---
 name: clip-pipeline
-description: Run the local ClipForge pipeline to turn a long video into review-ready vertical clips, present Jev-scored candidates for the user to choose, and optionally finish them in FableCut. Use when the user asks to clip, transcribe, select highlights, caption, reframe, QC, prepare posting metadata, or manually polish clips in FableCut.
+description: Run the local AutoClipping Tool pipeline to turn a long video into review-ready vertical clips, present Jev-scored candidates for the user to choose, and optionally finish them in FableCut. Use when the user asks to clip, transcribe, select highlights, caption, reframe, QC, prepare posting metadata, or manually polish clips in FableCut.
 ---
 
-# ClipForge pipeline
+# AutoClipping Tool pipeline
 
 The CLI does deterministic work. Jev scores candidates; the user chooses clips.
 
@@ -24,7 +24,7 @@ The CLI does deterministic work. Jev scores candidates; the user chooses clips.
 .\scripts\studio.ps1        # PowerShell
 ```
 
-Creates `<video>_clipforge/` next to the video and walks through probe →
+Creates `<video>_autoclipping/` next to the video and walks through probe →
 transcribe → analyze → review → hooks → FableCut → collect. Review is
 script-first (no video preview). FableCut receives one sequence per selected
 clip, 20 s pre/post pads, a persistent hook and prebuilt word-timed captions.
@@ -33,16 +33,16 @@ See `docs/studio.md`.
 ## Quick start
 
 ```bash
-./scripts/clip.sh doctor
-./scripts/clip.sh run --source /data/<file>.mp4 --campaign config/campaigns/example.yaml
-./scripts/clip.sh review <job_id> --mode both
-./scripts/clip.sh select <job_id> --ids c001,c004 --rationale "strong claim, clear stakes"
-./scripts/clip.sh render <job_id>
-./scripts/clip.sh qc <job_id>
-./scripts/clip.sh post <job_id> --campaign config/campaigns/example.yaml
+./scripts/autoclipping.sh doctor
+./scripts/autoclipping.sh run --source /data/<file>.mp4 --campaign config/campaigns/example.yaml
+./scripts/autoclipping.sh review <job_id> --mode both
+./scripts/autoclipping.sh select <job_id> --ids c001,c004 --rationale "strong claim, clear stakes"
+./scripts/autoclipping.sh render <job_id>
+./scripts/autoclipping.sh qc <job_id>
+./scripts/autoclipping.sh post <job_id> --campaign config/campaigns/example.yaml
 ```
 
-PowerShell: replace `./scripts/clip.sh` with `.\scripts\clip.ps1`.
+PowerShell: replace `./scripts/autoclipping.sh` with `.\scripts\autoclipping.ps1`.
 
 ## Job lifecycle
 
@@ -134,7 +134,7 @@ predicted vs actual.
 
 ## FableCut finishing
 
-1. `clipforge fablecut prepare <job>` builds one project, one 9:16 sequence per
+1. `autoclipping fablecut prepare <job>` builds one project, one 9:16 sequence per
    selected clip, source media with 20 s pre/post pads, audio, persistent hook,
    and prebuilt captions.
 2. `./scripts/fablecut.sh` starts FableCut at `http://localhost:7777`.
@@ -142,10 +142,10 @@ predicted vs actual.
    `fablecut_patch_project` for targeted changes; never overwrite
    `project.json`; respect locks and versions.
 4. Export each sequence with `fablecut_export {preset:"tiktok", name:"c001"}`.
-5. `clipforge fablecut collect <job> --campaign ...` copies exports, runs QC
+5. `autoclipping fablecut collect <job> --campaign ...` copies exports, runs QC
    without baked ASS/hook files, and regenerates `posting.csv`.
 
-Do **not** import already-rendered ClipForge clips into FableCut; build from the
+Do **not** import already-rendered AutoClipping Tool clips into FableCut; build from the
 source segment. Details: `references/fablecut.md`.
 
 ## Campaign rules

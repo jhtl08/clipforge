@@ -3,7 +3,7 @@
 | Symptom | Fix |
 |---|---|
 | `source must live under /data` | Put the file in `data/`; pass `/data/<name>` inside the container. |
-| Docker path converts `/data/...` on Git Bash | Use `./scripts/clip.sh` (sets `MSYS_NO_PATHCONV=1`) or PowerShell. |
+| Docker path converts `/data/...` on Git Bash | Use `./scripts/autoclipping.sh` (sets `MSYS_NO_PATHCONV=1`) or PowerShell. |
 | `open() got an unexpected keyword argument 'metadata_errors'` | PyAV too new; keep `av==15.1.0` in `requirements.txt` and rebuild. |
 | Transcription very slow | `--model base.en`; shorter source; CPU-only is roughly 1.5× realtime for `small.en` on this laptop. |
 | No words / bad transcript | Check audio; try `base.en`; avoid music-only sources. |

@@ -1,6 +1,6 @@
 # QC checklist
 
-Run `./scripts/clip.sh qc <job>` after rendering. Read `output/<job>/qc_summary.md` and the per-clip `contact.jpg`.
+Run `./scripts/autoclipping.sh qc <job>` after rendering. Read `output/<job>/qc_summary.md` and the per-clip `contact.jpg`.
 
 ## Automated checks
 

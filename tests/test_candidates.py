@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from clipforge.analyze.candidates import generate_candidates
-from clipforge.analyze.jev import JevResult, duration_options
-from clipforge.config import AppConfig
+from autoclipping.analyze.candidates import generate_candidates
+from autoclipping.analyze.jev import JevResult, duration_options
+from autoclipping.config import AppConfig
 
 
 def _transcript() -> dict:

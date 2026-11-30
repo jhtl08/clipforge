@@ -7,7 +7,7 @@ Load the `clip-pipeline` skill. My selection is `$2` and my reason is `${3:-}`.
 Run:
 
 ```bash
-./scripts/clip.sh select "$1" --ids "$2" --rationale "${3:-}"
+./scripts/autoclipping.sh select "$1" --ids "$2" --rationale "${3:-}"
 ```
 
 Then:

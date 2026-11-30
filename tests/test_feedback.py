@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from clipforge import feedback
+from autoclipping import feedback
 
 
 def test_feedback_append_and_report(tmp_path: Path, monkeypatch) -> None:

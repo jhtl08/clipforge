@@ -3,9 +3,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from clipforge import fablecut
-from clipforge.config import AppConfig
-from clipforge.jobs import Job
+from autoclipping import fablecut
+from autoclipping.config import AppConfig
+from autoclipping.jobs import Job
 
 
 def _job(tmp_path: Path, source: Path | None = None) -> Job:

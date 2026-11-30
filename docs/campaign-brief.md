@@ -18,4 +18,4 @@ banned_words: ["guaranteed returns"]
 music_allowed: false
 ```
 
-`clipforge` uses the duration/language fields as overrides; `posting.csv` uses tags, handle, disclosure and banned words. It never uploads.
+`autoclipping` uses the duration/language fields as overrides; `posting.csv` uses tags, handle, disclosure and banned words. It never uploads.

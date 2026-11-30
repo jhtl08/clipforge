@@ -1,8 +1,8 @@
 services:
-  clipforge:
+  autoclipping:
     build:
       context: .
-    image: clipforge:dev
+    image: autoclipping:dev
     init: true
     working_dir: /app
     volumes:
@@ -17,12 +17,12 @@ services:
     environment:
       - HF_HOME=/models
       - OMP_NUM_THREADS=6
-      - CLIPFORGE_ROOT=/app
-      - CLIPFORGE_DATA_DIR=/data
-      - CLIPFORGE_JOBS_DIR=/app/jobs
-      - CLIPFORGE_OUTPUT_DIR=/app/output
-      - CLIPFORGE_ASSETS_DIR=/app/assets
-      - CLIPFORGE_CONFIG_DIR=/app/config
+      - AUTOCLIPPING_ROOT=/app
+      - AUTOCLIPPING_DATA_DIR=/data
+      - AUTOCLIPPING_JOBS_DIR=/app/jobs
+      - AUTOCLIPPING_OUTPUT_DIR=/app/output
+      - AUTOCLIPPING_ASSETS_DIR=/app/assets
+      - AUTOCLIPPING_CONFIG_DIR=/app/config
       - JEV_BASE_URL=${JEV_BASE_URL:-https://opencode.ai/inference/go/systemone/v1}
       - JEV_MODEL=${JEV_MODEL:-jev-1.14}
       - JEV_API_KEY=${JEV_API_KEY:-}

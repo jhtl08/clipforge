@@ -7,7 +7,7 @@ try {
         -v "${VideoDir}:/studio" `
         -e "STUDIO_HOST_DIR=$VideoDir" `
         -w /studio `
-        clipforge studio @args
+        autoclipping studio @args
 } finally {
     Pop-Location
 }

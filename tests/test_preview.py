@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
-from clipforge.preview import write_gallery
+from autoclipping.preview import write_gallery
 
 
 def test_gallery_contains_every_preview(tmp_path: Path) -> None:

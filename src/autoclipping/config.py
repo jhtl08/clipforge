@@ -1,4 +1,4 @@
-"""Configuration and filesystem layout for ClipForge."""
+"""Configuration and filesystem layout for AutoClipping Tool."""
 
 from __future__ import annotations
 
@@ -15,12 +15,12 @@ def _path_env(name: str, default: Path) -> Path:
     return Path(value).expanduser() if value else default
 
 
-ROOT = Path(os.environ.get("CLIPFORGE_ROOT", Path(__file__).resolve().parents[2])).resolve()
-DATA_DIR = _path_env("CLIPFORGE_DATA_DIR", ROOT / "data")
-JOBS_DIR = _path_env("CLIPFORGE_JOBS_DIR", ROOT / "jobs")
-OUTPUT_DIR = _path_env("CLIPFORGE_OUTPUT_DIR", ROOT / "output")
-ASSETS_DIR = _path_env("CLIPFORGE_ASSETS_DIR", ROOT / "assets")
-CONFIG_DIR = _path_env("CLIPFORGE_CONFIG_DIR", ROOT / "config")
+ROOT = Path(os.environ.get("AUTOCLIPPING_ROOT", Path(__file__).resolve().parents[2])).resolve()
+DATA_DIR = _path_env("AUTOCLIPPING_DATA_DIR", ROOT / "data")
+JOBS_DIR = _path_env("AUTOCLIPPING_JOBS_DIR", ROOT / "jobs")
+OUTPUT_DIR = _path_env("AUTOCLIPPING_OUTPUT_DIR", ROOT / "output")
+ASSETS_DIR = _path_env("AUTOCLIPPING_ASSETS_DIR", ROOT / "assets")
+CONFIG_DIR = _path_env("AUTOCLIPPING_CONFIG_DIR", ROOT / "config")
 FEEDBACK_DIR = DATA_DIR / "feedback"
 FEEDBACK_FILE = FEEDBACK_DIR / "selection_feedback.jsonl"
 

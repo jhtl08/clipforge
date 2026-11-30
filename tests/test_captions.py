@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from clipforge.render.captions import ass_color, build_ass, chunks, stamp, words_for_clip
+from autoclipping.render.captions import ass_color, build_ass, chunks, stamp, words_for_clip
 
 
 def words():

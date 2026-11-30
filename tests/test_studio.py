@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from clipforge.config import AppConfig
-from clipforge.studio import Studio, find_video
+from autoclipping.config import AppConfig
+from autoclipping.studio import Studio, find_video
 
 
 def test_find_video_auto_detects_single(tmp_path: Path, monkeypatch) -> None:
@@ -16,18 +16,18 @@ def test_find_video_auto_detects_single(tmp_path: Path, monkeypatch) -> None:
 def test_hook_suggestions_use_raw_hook(tmp_path: Path) -> None:
     video = tmp_path / "talk.mp4"
     video.write_bytes(b"x")
-    studio = Studio(video, tmp_path / "talk_clipforge", None, AppConfig())
+    studio = Studio(video, tmp_path / "talk_autoclipping", None, AppConfig())
     suggestions = studio.hook_suggestions({"id": "c001", "hook": "What does that mean"})
     assert suggestions == ["What does that mean"]
     assert studio.hook_suggestions({"id": "c001"}) == []
 
 
 def test_studio_analyze_uses_jev_candidates(tmp_path: Path, monkeypatch) -> None:
-    from clipforge.analyze.candidates import Candidate
+    from autoclipping.analyze.candidates import Candidate
 
     video = tmp_path / "talk.mp4"
     video.write_bytes(b"x")
-    studio = Studio(video, tmp_path / "talk_clipforge", None, AppConfig())
+    studio = Studio(video, tmp_path / "talk_autoclipping", None, AppConfig())
     (studio.workspace / "transcript.json").write_text('{"words": [], "duration": 60}', encoding="utf-8")
     candidate = Candidate(
         id="c001",
@@ -47,7 +47,7 @@ def test_studio_analyze_uses_jev_candidates(tmp_path: Path, monkeypatch) -> None
         seen["focus"] = focus
         return [candidate]
 
-    monkeypatch.setattr("clipforge.studio.generate_candidates", fake_generate)
+    monkeypatch.setattr("autoclipping.studio.generate_candidates", fake_generate)
     studio.analyze("hot takes, personal story")
     assert seen["focus"] == "hot takes, personal story"
     assert (studio.workspace / "candidates.json").exists()
@@ -60,7 +60,7 @@ def test_review_keeps_selections_after_quit(tmp_path: Path, monkeypatch) -> None
 
     video = tmp_path / "talk.mp4"
     video.write_bytes(b"x")
-    studio = Studio(video, tmp_path / "talk_clipforge", None, AppConfig())
+    studio = Studio(video, tmp_path / "talk_autoclipping", None, AppConfig())
     candidates = []
     for index, clip_id in enumerate(("c001", "c002", "c003"), start=1):
         candidates.append(
@@ -99,7 +99,7 @@ def test_open_job_recovers_selections_from_decisions(tmp_path: Path) -> None:
 
     video = tmp_path / "talk.mp4"
     video.write_bytes(b"x")
-    workspace = tmp_path / "talk_clipforge"
+    workspace = tmp_path / "talk_autoclipping"
     workspace.mkdir()
     (workspace / "project.json").write_text(
         json.dumps(

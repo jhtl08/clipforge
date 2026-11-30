@@ -1,4 +1,4 @@
-"""Ingest a local source video into a ClipForge job."""
+"""Ingest a local source video into a AutoClipping Tool job."""
 
 from __future__ import annotations
 

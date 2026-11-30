@@ -4,7 +4,7 @@
       "command": "npx.cmd",
       "args": ["-y", "fablecut", "mcp"],
       "env": {
-        "FABLECUT_DATA_DIR": "C:/Users/jhtl/Desktop/clipping/clipforge/fablecut-data"
+        "FABLECUT_DATA_DIR": "C:/Users/jhtl/Desktop/clipping/fablecut-data"
       },
       "timeout": 600,
       "exposure": "deferred",

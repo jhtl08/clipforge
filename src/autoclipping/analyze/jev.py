@@ -154,7 +154,7 @@ class JevScorer:
         }
         base = self.config.base_url.rstrip("/")
         url = base if base.endswith("/systemone") else base + "/systemone"
-        headers = {"Content-Type": "application/json", "User-Agent": "clipforge/0.1"}
+        headers = {"Content-Type": "application/json", "User-Agent": "autoclipping/0.1"}
         if self.config.api_key:
             headers["Authorization"] = f"Bearer {self.config.api_key}"
         request = urllib.request.Request(

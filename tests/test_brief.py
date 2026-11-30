@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from clipforge.brief import load_campaign, with_overrides
-from clipforge.config import AppConfig
+from autoclipping.brief import load_campaign, with_overrides
+from autoclipping.config import AppConfig
 
 
 def test_campaign_overrides(tmp_path: Path) -> None:

@@ -3,9 +3,9 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "clipforge"
+name = "autoclipping-tool"
 version = "0.1.0"
-description = "Local, review-first AI clipping pipeline for short-form video"
+description = "AutoClipping Tool: local, review-first AI clipping pipeline for short-form video"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
@@ -21,13 +21,13 @@ dependencies = [
 ]
 
 [project.scripts]
-clipforge = "clipforge.cli:app"
+autoclipping = "autoclipping.cli:app"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-clipforge = ["templates/*.html"]
+autoclipping = ["templates/*.html"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

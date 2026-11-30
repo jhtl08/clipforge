@@ -39,7 +39,7 @@ def write_timings(job: Job) -> Path:
 def write_index() -> Path:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     jobs = {job.id: job for job in list_jobs()}
-    lines = ["# ClipForge jobs", "", "| Job | Source | Selected | QC | Output |", "|---|---|---:|---|---|"]
+    lines = ["# AutoClipping Tool jobs", "", "| Job | Source | Selected | QC | Output |", "|---|---|---:|---|---|"]
     for job_id, job in sorted(jobs.items(), reverse=True):
         output = OUTPUT_DIR / job_id
         selection = job.path / "selection.json"
